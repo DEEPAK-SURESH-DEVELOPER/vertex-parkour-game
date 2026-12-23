@@ -1,12 +1,12 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import {
   ObstacleAnchor,
   ObstacleBox,
   ObstacleCylinder,
   ObstacleStripe,
-} from './ObstacleParts.jsx'
-import { materials } from '../environmentAssets.js'
+} from "./ObstacleParts.jsx";
+import { materials } from "../environmentAssets.js";
 
 /**
  * Visual-only horizontally moving platform.
@@ -45,30 +45,37 @@ import { materials } from '../environmentAssets.js'
 export function HorizontalMovingPlatform({
   position = [0, 0, 0],
   size = [2.4, 0.22, 2.4],
-  accent = 'cyan',
-  axis = 'x',
+  accent = "cyan",
+  axis = "x",
   travel = 3.0,
   speed = 0.9,
   phase = 0,
   scale = 1,
 }) {
-  const movingRef = useRef(null)
-  const accentMat = accent === 'orange' ? materials.orangeGlow : materials.cyanSoft
-  const halfTravel = travel * 0.5
-  const [w, t, d] = size
+  const movingRef = useRef(null);
+  const accentMat =
+    accent === "orange" ? materials.orangeGlow : materials.cyanSoft;
+  const halfTravel = travel * 0.5;
+  const [w, t, d] = size;
 
   useFrame((state) => {
-    const group = movingRef.current
-    if (!group) return
-    const offset = Math.sin(state.clock.elapsedTime * speed + phase) * halfTravel
-    group.position[axis] = offset
-  })
+    const group = movingRef.current;
+    if (!group) return;
+    const offset =
+      Math.sin(state.clock.elapsedTime * speed + phase) * halfTravel;
+    group.position[axis] = offset;
+  });
 
   return (
     <ObstacleAnchor position={position}>
       <group scale={scale}>
         {/* Stationary rail/guide track on the anchor plane to show motion path */}
-        <GuideTrack axis={axis} length={travel + w} thickness={0.06} width={w} />
+        <GuideTrack
+          axis={axis}
+          length={travel + w}
+          thickness={0.06}
+          width={w}
+        />
 
         {/* Moving deck */}
         <group ref={movingRef}>
@@ -92,7 +99,7 @@ export function HorizontalMovingPlatform({
         </group>
       </group>
     </ObstacleAnchor>
-  )
+  );
 }
 
 /**
@@ -124,22 +131,24 @@ export function HorizontalMovingPlatform({
 export function VerticalMovingPlatform({
   position = [0, 0, 0],
   size = [2.4, 0.22, 2.4],
-  accent = 'cyan',
+  accent = "cyan",
   travel = 2.4,
   speed = 0.8,
   phase = 0,
   scale = 1,
 }) {
-  const movingRef = useRef(null)
-  const accentMat = accent === 'orange' ? materials.orangeGlow : materials.cyanSoft
-  const halfTravel = travel * 0.5
-  const [w, t, d] = size
+  const movingRef = useRef(null);
+  const accentMat =
+    accent === "orange" ? materials.orangeGlow : materials.cyanSoft;
+  const halfTravel = travel * 0.5;
+  const [w, t, d] = size;
 
   useFrame((state) => {
-    const group = movingRef.current
-    if (!group) return
-    group.position.y = Math.sin(state.clock.elapsedTime * speed + phase) * halfTravel
-  })
+    const group = movingRef.current;
+    if (!group) return;
+    group.position.y =
+      Math.sin(state.clock.elapsedTime * speed + phase) * halfTravel;
+  });
 
   return (
     <ObstacleAnchor position={position}>
@@ -167,7 +176,7 @@ export function VerticalMovingPlatform({
         </group>
       </group>
     </ObstacleAnchor>
-  )
+  );
 }
 
 /* ---------- Internal: stationary visual supports ---------- */
@@ -177,14 +186,14 @@ export function VerticalMovingPlatform({
  * Provides a visual reference for the platform's path. Stationary; not animated.
  */
 function GuideTrack({ axis, length, thickness, width }) {
-  if (axis === 'z') {
+  if (axis === "z") {
     return (
       <ObstacleBox
         position={[0, -thickness * 0.5, 0]}
         size={[width * 0.25, thickness, length]}
         material={materials.rail}
       />
-    )
+    );
   }
   // default: x
   return (
@@ -193,7 +202,7 @@ function GuideTrack({ axis, length, thickness, width }) {
       size={[length, thickness, width * 0.25]}
       material={materials.rail}
     />
-  )
+  );
 }
 
 /**
@@ -201,10 +210,10 @@ function GuideTrack({ axis, length, thickness, width }) {
  * Visual reference for the vertical path. Stationary; not animated.
  */
 function GuidePosts({ width, depth, travel }) {
-  const postHeight = travel + 0.4
-  const postSize = 0.06
-  const hx = width * 0.42
-  const hz = depth * 0.42
+  const postHeight = travel + 0.4;
+  const postSize = 0.06;
+  const hx = width * 0.42;
+  const hz = depth * 0.42;
   return (
     <group>
       <ObstacleCylinder
@@ -228,5 +237,5 @@ function GuidePosts({ width, depth, travel }) {
         material={materials.rail}
       />
     </group>
-  )
+  );
 }

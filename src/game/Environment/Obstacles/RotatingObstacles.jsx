@@ -1,13 +1,13 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import {
   ObstacleAnchor,
   ObstacleBox,
   ObstacleCylinder,
   ObstaclePivotHub,
   ObstacleStripe,
-} from './ObstacleParts.jsx'
-import { materials } from '../environmentAssets.js'
+} from "./ObstacleParts.jsx";
+import { materials } from "../environmentAssets.js";
 
 /**
  * Visual-only rotating mechanical hammer.
@@ -41,43 +41,44 @@ import { materials } from '../environmentAssets.js'
  */
 export function RotatingHammer({
   position = [0, 0, 0],
-  axis = 'z',
+  axis = "z",
   speed = 1.4,
   range = 1.1,
   phase = 0,
   armLength = 1.6,
   headSize = [0.7, 0.5, 0.7],
-  accent = 'cyan',
+  accent = "cyan",
   scale = 1,
   supportOffset = 0,
   pivotOffset = 0.5,
 }) {
-  const rotatingRef = useRef(null)
-  const isOscillating = range > 0
-  const accentMaterial = accent === 'orange' ? materials.orangeGlow : materials.cyanGlow
+  const rotatingRef = useRef(null);
+  const isOscillating = range > 0;
+  const accentMaterial =
+    accent === "orange" ? materials.orangeGlow : materials.cyanGlow;
 
   useFrame((state) => {
-    const group = rotatingRef.current
-    if (!group) return
-    const t = state.clock.elapsedTime
+    const group = rotatingRef.current;
+    if (!group) return;
+    const t = state.clock.elapsedTime;
     const angle = isOscillating
       ? phase + Math.sin(t * speed) * range
-      : phase + t * speed
-    group.rotation[axis] = angle
-  })
+      : phase + t * speed;
+    group.rotation[axis] = angle;
+  });
 
-  const towerHeight = 1.6
-  const towerWidth = 0.35
-  const pivotY = towerHeight
-  const pivotX = pivotOffset
-  const supportX = supportOffset
+  const towerHeight = 1.6;
+  const towerWidth = 0.35;
+  const pivotY = towerHeight;
+  const pivotX = pivotOffset;
+  const supportX = supportOffset;
 
-  const armMidY = -armLength * 0.5
-  const headY = -armLength
+  const armMidY = -armLength * 0.5;
+  const headY = -armLength;
 
-  const bracketSpan = pivotX - supportX
-  const bracketLength = Math.abs(bracketSpan)
-  const bracketMidX = (supportX + pivotX) * 0.5
+  const bracketSpan = pivotX - supportX;
+  const bracketLength = Math.abs(bracketSpan);
+  const bracketMidX = (supportX + pivotX) * 0.5;
 
   return (
     <ObstacleAnchor position={position}>
@@ -120,7 +121,10 @@ export function RotatingHammer({
 
         {/* Stationary pivot hub */}
         <group position={[pivotX, pivotY, 0]}>
-          <ObstaclePivotHub material={materials.joint} accent={accentMaterial} />
+          <ObstaclePivotHub
+            material={materials.joint}
+            accent={accentMaterial}
+          />
         </group>
 
         {/* Rotating assembly */}
@@ -166,7 +170,7 @@ export function RotatingHammer({
         </group>
       </group>
     </ObstacleAnchor>
-  )
+  );
 }
 
 /**
@@ -175,25 +179,26 @@ export function RotatingHammer({
  */
 export function SpinningBeam({
   position = [0, 0, 0],
-  axis = 'y',
+  axis = "y",
   speed = 1.2,
   phase = 0,
   length = 4.0,
   width = [0.22, 0.22, 0.22],
-  accent = 'cyan',
+  accent = "cyan",
   scale = 1,
 }) {
-  const rotatingRef = useRef(null)
-  const accentMaterial = accent === 'orange' ? materials.orangeGlow : materials.cyanGlow
+  const rotatingRef = useRef(null);
+  const accentMaterial =
+    accent === "orange" ? materials.orangeGlow : materials.cyanGlow;
 
   useFrame((state) => {
-    const group = rotatingRef.current
-    if (!group) return
-    group.rotation[axis] = phase + state.clock.elapsedTime * speed
-  })
+    const group = rotatingRef.current;
+    if (!group) return;
+    group.rotation[axis] = phase + state.clock.elapsedTime * speed;
+  });
 
-  const half = length * 0.5
-  const endCapSize = [width[0] * 1.6, width[1] * 1.6, width[2] * 1.6]
+  const half = length * 0.5;
+  const endCapSize = [width[0] * 1.6, width[1] * 1.6, width[2] * 1.6];
 
   return (
     <ObstacleAnchor position={position}>
@@ -229,7 +234,11 @@ export function SpinningBeam({
           />
 
           <group position={[half, 0, 0]}>
-            <ObstacleBox position={[0, 0, 0]} size={endCapSize} material={materials.hull} />
+            <ObstacleBox
+              position={[0, 0, 0]}
+              size={endCapSize}
+              material={materials.hull}
+            />
             <ObstacleStripe
               position={[endCapSize[0] * 0.5 + 0.01, 0, 0]}
               size={[0.03, endCapSize[1] * 0.6, endCapSize[2] * 0.6]}
@@ -237,7 +246,11 @@ export function SpinningBeam({
             />
           </group>
           <group position={[-half, 0, 0]}>
-            <ObstacleBox position={[0, 0, 0]} size={endCapSize} material={materials.hull} />
+            <ObstacleBox
+              position={[0, 0, 0]}
+              size={endCapSize}
+              material={materials.hull}
+            />
             <ObstacleStripe
               position={[-endCapSize[0] * 0.5 - 0.01, 0, 0]}
               size={[0.03, endCapSize[1] * 0.6, endCapSize[2] * 0.6]}
@@ -258,5 +271,5 @@ export function SpinningBeam({
         </group>
       </group>
     </ObstacleAnchor>
-  )
+  );
 }

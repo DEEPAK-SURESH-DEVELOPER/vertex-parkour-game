@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { DoubleSide } from 'three'
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { DoubleSide } from "three";
 import {
   ObstacleAnchor,
   ObstacleBox,
   ObstacleCylinder,
   ObstacleStripe,
-} from './ObstacleParts.jsx'
-import { materials, unitBox, unitCylinder } from '../environmentAssets.js'
+} from "./ObstacleParts.jsx";
+import { materials, unitBox, unitCylinder } from "../environmentAssets.js";
 
 /**
  * Visual-only animated laser barrier.
@@ -57,7 +57,7 @@ export function LaserBarrier({
   beamLength = 3.0,
   beamHeight = 1.2,
   beamThickness = 0.035,
-  accent = 'cyan',
+  accent = "cyan",
   pulseSpeed = 4.0,
   pulsePhase = 0,
   activeDuration = 2.0,
@@ -66,84 +66,88 @@ export function LaserBarrier({
   showWarnings = true,
   scale = 1,
 }) {
-  const beamRef = useRef(null)
-  const warnRef = useRef(null)
+  const beamRef = useRef(null);
+  const warnRef = useRef(null);
 
   // Instance-local clones of the shared emissive material. Animating these
   // keeps the shared environmentAssets materials untouched.
   const beamMaterial = useMemo(() => {
-    const source = accent === 'orange' ? materials.orangeGlow : materials.cyanGlow
-    const clone = source.clone()
-    clone.transparent = true
-    clone.opacity = 1
-    clone.depthWrite = false
-    clone.side = DoubleSide
-    return clone
-  }, [accent])
+    const source =
+      accent === "orange" ? materials.orangeGlow : materials.cyanGlow;
+    const clone = source.clone();
+    clone.transparent = true;
+    clone.opacity = 1;
+    clone.depthWrite = false;
+    clone.side = DoubleSide;
+    return clone;
+  }, [accent]);
 
   const warnMaterial = useMemo(() => {
-    const source = accent === 'orange' ? materials.orangeGlow : materials.cyanSoft
-    const clone = source.clone()
-    clone.transparent = true
-    clone.opacity = 1
-    return clone
-  }, [accent])
+    const source =
+      accent === "orange" ? materials.orangeGlow : materials.cyanSoft;
+    const clone = source.clone();
+    clone.transparent = true;
+    clone.opacity = 1;
+    return clone;
+  }, [accent]);
 
   useEffect(() => {
     return () => {
-      beamMaterial.dispose()
-      warnMaterial.dispose()
-    }
-  }, [beamMaterial, warnMaterial])
+      beamMaterial.dispose();
+      warnMaterial.dispose();
+    };
+  }, [beamMaterial, warnMaterial]);
 
   // Precompute cycle timing scalars outside the frame loop.
-  const period = Math.max(0.0001, activeDuration + inactiveDuration)
-  const activeFraction = activeDuration / period
-  const cycleOffset = cyclePhase * period
+  const period = Math.max(0.0001, activeDuration + inactiveDuration);
+  const activeFraction = activeDuration / period;
+  const cycleOffset = cyclePhase * period;
 
   useFrame((state) => {
-    const t = state.clock.elapsedTime
+    const t = state.clock.elapsedTime;
 
     // Pulse in [0, 1]
-    const pulse = 0.5 + 0.5 * Math.sin(t * pulseSpeed + pulsePhase)
+    const pulse = 0.5 + 0.5 * Math.sin(t * pulseSpeed + pulsePhase);
 
     // Activation cycle in [0, 1) — scalar math only.
-    const cycle = ((t + cycleOffset) % period) / period
-    const isActive = cycle < activeFraction
+    const cycle = ((t + cycleOffset) % period) / period;
+    const isActive = cycle < activeFraction;
 
     // Beam material + scale
-    const beam = beamRef.current
+    const beam = beamRef.current;
     if (beam) {
       if (isActive) {
         // Subtle thickness breathing; base thickness stays the main visual.
-        const s = 1 + 0.15 * pulse
-        beam.scale.y = s
-        beamMaterial.opacity = 0.55 + 0.45 * pulse
+        const s = 1 + 0.15 * pulse;
+        beam.scale.y = s;
+        beamMaterial.opacity = 0.55 + 0.45 * pulse;
         // emissiveIntensity exists on MeshStandardMaterial clones.
-        if ('emissiveIntensity' in beamMaterial) {
-          beamMaterial.emissiveIntensity = 0.8 + 1.6 * pulse
+        if ("emissiveIntensity" in beamMaterial) {
+          beamMaterial.emissiveIntensity = 0.8 + 1.6 * pulse;
         }
       } else {
-        beam.scale.y = 0.0001
-        beamMaterial.opacity = 0
-        if ('emissiveIntensity' in beamMaterial) {
-          beamMaterial.emissiveIntensity = 0
+        beam.scale.y = 0.0001;
+        beamMaterial.opacity = 0;
+        if ("emissiveIntensity" in beamMaterial) {
+          beamMaterial.emissiveIntensity = 0;
         }
       }
     }
 
     // Warning indicators pulse independently of the beam.
-    const warn = warnRef.current
+    const warn = warnRef.current;
     if (warn) {
-      const warnPulse = 0.5 + 0.5 * Math.sin(t * pulseSpeed * 1.7 + pulsePhase)
-      warnMaterial.opacity = isActive ? 0.55 + 0.4 * warnPulse : 0.25 + 0.15 * warnPulse
+      const warnPulse = 0.5 + 0.5 * Math.sin(t * pulseSpeed * 1.7 + pulsePhase);
+      warnMaterial.opacity = isActive
+        ? 0.55 + 0.4 * warnPulse
+        : 0.25 + 0.15 * warnPulse;
     }
-  })
+  });
 
-  const half = beamLength * 0.5
-  const emitterWidth = 0.22
-  const emitterHeight = 0.32
-  const emitterDepth = 0.28
+  const half = beamLength * 0.5;
+  const emitterWidth = 0.22;
+  const emitterHeight = 0.32;
+  const emitterDepth = 0.28;
 
   return (
     <ObstacleAnchor position={position}>
@@ -199,7 +203,7 @@ export function LaserBarrier({
         )}
       </group>
     </ObstacleAnchor>
-  )
+  );
 }
 
 /**
@@ -208,7 +212,8 @@ export function LaserBarrier({
  * Uses shared materials only (via ObstacleBox / ObstacleStripe).
  */
 function Emitter({ x, beamHeight, width, height, depth, accent }) {
-  const accentMat = accent === 'orange' ? materials.orangeGlow : materials.cyanSoft
+  const accentMat =
+    accent === "orange" ? materials.orangeGlow : materials.cyanSoft;
   return (
     <group position={[x, 0, 0]}>
       {/* Base / foot */}
@@ -248,5 +253,5 @@ function Emitter({ x, beamHeight, width, height, depth, accent }) {
         material={accentMat}
       />
     </group>
-  )
+  );
 }
